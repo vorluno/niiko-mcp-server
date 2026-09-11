@@ -1,0 +1,658 @@
+{
+  "plan": "9a8b80d285ff",
+  "server": "https://niiko.org/api/mcp",
+  "tools": [
+    {
+      "name": "miira_lead_create",
+      "action": "miira.lead_create",
+      "version": 1,
+      "scope": "miira.lead_create@1",
+      "description": "Crea un lead nuevo en el CRM del workspace a partir de sus datos de contacto. Si ya existe uno que encaja, no lo duplica: contesta `ambiguous` con los candidatos.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "honeypot",
+        "invalid_email",
+        "disposable_email",
+        "invalid_identity"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "web_form",
+              "referral",
+              "api",
+              "import",
+              "event",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "consent": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "boolean"
+              },
+              "whatsapp": {
+                "type": "boolean"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "api",
+                  "web_form",
+                  "verbal",
+                  "llamada",
+                  "visita",
+                  "imported"
+                ]
+              }
+            },
+            "required": [
+              "source"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "submissionId",
+          "source"
+        ]
+      }
+    },
+    {
+      "name": "crm_call_logged",
+      "action": "crm.call_logged",
+      "version": 1,
+      "scope": "crm.call_logged@1",
+      "description": "Anota en la ficha de un cliente, dicho por su nombre, lo que se habló en una llamada; opcionalmente deja creado el seguimiento con su fecha. No lee nada ni llama a nadie.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "followUp": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "dueAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "dueAt"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "client",
+          "summary"
+        ]
+      }
+    },
+    {
+      "name": "crm_owner_assigned",
+      "action": "crm.owner_assigned",
+      "version": 1,
+      "scope": "crm.owner_assigned@1",
+      "description": "Cambia de quién es un cliente, diciendo el nombre del cliente y el nombre (o correo) del miembro del equipo. Si alguno de los dos es ambiguo, se niega con la lista.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "persona_no_encontrada",
+        "persona_ambigua",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "client",
+          "owner"
+        ]
+      }
+    },
+    {
+      "name": "crm_stage_moved",
+      "action": "crm.stage_moved",
+      "version": 1,
+      "scope": "crm.stage_moved@1",
+      "description": "Mueve el negocio abierto de un cliente a otra etapa del pipeline, diciendo el nombre del cliente y el de la etapa. No crea negocios: sin uno abierto se niega, y con varios se niega con la lista.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_negocio_abierto",
+        "varios_negocios",
+        "etapa_no_encontrada",
+        "negocio_cerrado",
+        "ya_en_esa_etapa",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "lostReason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "client",
+          "stage"
+        ]
+      }
+    },
+    {
+      "name": "kiipu_invoice_proposed",
+      "action": "kiipu.invoice_proposed",
+      "version": 1,
+      "scope": "kiipu.invoice_proposed@1",
+      "description": "Deja preparada una factura como BORRADOR para un cliente dicho por su nombre, con sus líneas e impuestos. NO la emite, NO la numera y NO cuenta como deuda: una persona la revisa y la emite en Kiipu. No crea el cliente si no existe.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "concept": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "quantity": {
+                  "type": "string",
+                  "pattern": "^(?!0+(?:\\.0+)?$)\\d+(?:\\.\\d{1,3})?$"
+                },
+                "unitPriceUsd": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d{1,2})?$"
+                },
+                "tax": {
+                  "type": "string",
+                  "enum": [
+                    "exempt",
+                    "itbms_7",
+                    "itbms_10",
+                    "itbms_15"
+                  ],
+                  "default": "exempt"
+                }
+              },
+              "required": [
+                "concept",
+                "quantity",
+                "unitPriceUsd"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "series": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9-]{1,12}$"
+          }
+        },
+        "required": [
+          "client",
+          "lines"
+        ]
+      }
+    },
+    {
+      "name": "crm_task_created",
+      "action": "crm.task_created",
+      "version": 1,
+      "scope": "crm.task_created@1",
+      "description": "Crea un recordatorio (tarea con fecha y hora) sobre un cliente dicho por su nombre. No anota una llamada: para eso está crm.call_logged. No crea el cliente si no existe.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "client",
+          "what",
+          "dueAt"
+        ]
+      }
+    },
+    {
+      "name": "crm_deal_created",
+      "action": "crm.deal_created",
+      "version": 1,
+      "scope": "crm.deal_created@1",
+      "description": "Abre un negocio nuevo en el pipeline para un cliente dicho por su nombre, con título, valor opcional en USD, etapa opcional (por nombre; sin ella, la primera) y responsable opcional. No comprueba si ya tiene otros abiertos: devuelve cuántos quedan para que se vea un duplicado. No lo gana ni lo pierde: eso es crm.stage_moved.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "etapa_no_encontrada",
+        "etapa_cerrada",
+        "persona_no_encontrada",
+        "persona_ambigua",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "valueUsd": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "client",
+          "title"
+        ]
+      }
+    },
+    {
+      "name": "crm_note_added",
+      "action": "crm.note_added",
+      "version": 1,
+      "scope": "crm.note_added@1",
+      "description": "Guarda una nota en la ficha de un cliente dicho por su nombre: algo que hay que saber la próxima vez, sin llamada ni fecha. Para una llamada está crm.call_logged; para un recordatorio con fecha, crm.task_created.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "client",
+          "note"
+        ]
+      }
+    },
+    {
+      "name": "crm_contact_added",
+      "action": "crm.contact_added",
+      "version": 1,
+      "scope": "crm.contact_added@1",
+      "description": "Añade una persona (nombre, y opcionalmente correo, teléfono y cargo) a la ficha de un cliente dicho por su nombre. No la hace contacto principal ni crea el cliente. Si ya había alguien con ese correo o teléfono, lo dice en la respuesta pero no lo impide.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 40
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "client",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "miira_broadcast_quoted",
+      "action": "miira.broadcast_quoted",
+      "version": 1,
+      "scope": "miira.broadcast_quoted@1",
+      "description": "Presupuesta mandar el MISMO mensaje de WhatsApp a varios clientes dichos por su nombre (hasta 50). NO envía nada: dice, por cliente, si le llega el texto tal cual (ventana de 24 h abierta, gratis), si hace falta una plantilla aprobada y cuánto cuesta, o por qué no se le puede escribir. Devuelve un presupuesto firmado que vale 15 minutos; para enviar, llama a miira.broadcast_sent con él. Enséñale el presupuesto a la persona antes.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "plantilla_invalida",
+        "tarifas_vencidas",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "clients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "template": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "templateValues": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            }
+          }
+        },
+        "required": [
+          "clients",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "miira_broadcast_sent",
+      "action": "miira.broadcast_sent",
+      "version": 1,
+      "scope": "miira.broadcast_sent@1",
+      "description": "Envía la difusión de WhatsApp presupuestada por miira.broadcast_quoted, exactamente a quienes y como dijo el presupuesto. Si algo cambió (ventana, consentimiento, tarifa) se niega con el presupuesto nuevo para confirmarlo otra vez. Cuesta dinero cuando hay plantillas: no lo llames sin que la persona haya visto el coste.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "presupuesto_invalido",
+        "presupuesto_vencido",
+        "presupuesto_cambiado",
+        "plantilla_invalida",
+        "tarifas_vencidas",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "quote"
+        ]
+      }
+    },
+    {
+      "name": "kiipu_draft_voided",
+      "action": "kiipu.draft_voided",
+      "version": 1,
+      "scope": "kiipu.draft_voided@1",
+      "description": "Anula un BORRADOR de factura (uno creado con kiipu.invoice_proposed y todavía no emitido), por su id o por el nombre del cliente si es su único borrador. No anula facturas emitidas: eso es de una persona en Kiipu.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "borrador_no_encontrado",
+        "varios_borradores",
+        "no_es_borrador",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "kiipu_payment_reported",
+      "action": "kiipu.payment_reported",
+      "version": 1,
+      "scope": "kiipu.payment_reported@1",
+      "description": "Deja en la cola de aprobación de Kiipu el aviso de que un cliente (por su nombre) pagó cierto monto de una factura abierta. NO aplica el pago ni toca saldos: una persona lo revisa contra el banco y lo aplica. Si el cliente tiene varias facturas abiertas hay que decir el número.",
+      "outcomes": [
+        "done",
+        "refused",
+        "pending_approval"
+      ],
+      "refusalReasons": [
+        "cliente_no_encontrado",
+        "cliente_ambiguo",
+        "demasiados_clientes",
+        "sin_factura_abierta",
+        "varias_facturas",
+        "factura_no_encontrada",
+        "sin_permiso"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "amountUsd": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d{1,2})?$"
+          },
+          "invoice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "client",
+          "amountUsd"
+        ]
+      }
+    }
+  ]
+}
