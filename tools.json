@@ -1,13 +1,14 @@
 {
-  "plan": "9a8b80d285ff",
+  "plan": "6c3240a7b22d",
   "server": "https://niiko.org/api/mcp",
+  "protocol": "2025-06-18",
   "tools": [
     {
       "name": "miira_lead_create",
       "action": "miira.lead_create",
       "version": 1,
       "scope": "miira.lead_create@1",
-      "description": "Crea un lead nuevo en el CRM del workspace a partir de sus datos de contacto. Si ya existe uno que encaja, no lo duplica: contesta `ambiguous` con los candidatos.",
+      "description": "Creates a new lead in the workspace CRM from its contact details. If a matching one already exists it is not duplicated: the reply is `ambiguous` with the candidates.",
       "outcomes": [
         "done",
         "refused",
@@ -92,7 +93,7 @@
       "action": "crm.call_logged",
       "version": 1,
       "scope": "crm.call_logged@1",
-      "description": "Anota en la ficha de un cliente, dicho por su nombre, lo que se habló en una llamada; opcionalmente deja creado el seguimiento con su fecha. No lee nada ni llama a nadie.",
+      "description": "Logs what was discussed in a call on a client's record, naming the client; optionally creates the follow-up with its date. Reads nothing and calls no one.",
       "outcomes": [
         "done",
         "refused",
@@ -147,7 +148,7 @@
       "action": "crm.owner_assigned",
       "version": 1,
       "scope": "crm.owner_assigned@1",
-      "description": "Cambia de quién es un cliente, diciendo el nombre del cliente y el nombre (o correo) del miembro del equipo. Si alguno de los dos es ambiguo, se niega con la lista.",
+      "description": "Changes who owns a client, naming the client and the team member (by name or email). If either is ambiguous it refuses with the list.",
       "outcomes": [
         "done",
         "refused",
@@ -186,7 +187,7 @@
       "action": "crm.stage_moved",
       "version": 1,
       "scope": "crm.stage_moved@1",
-      "description": "Mueve el negocio abierto de un cliente a otra etapa del pipeline, diciendo el nombre del cliente y el de la etapa. No crea negocios: sin uno abierto se niega, y con varios se niega con la lista.",
+      "description": "Moves a client's open deal to another pipeline stage, naming the client and the stage. Creates no deals: with no open deal it refuses, and with several it refuses with the list.",
       "outcomes": [
         "done",
         "refused",
@@ -232,7 +233,7 @@
       "action": "kiipu.invoice_proposed",
       "version": 1,
       "scope": "kiipu.invoice_proposed@1",
-      "description": "Deja preparada una factura como BORRADOR para un cliente dicho por su nombre, con sus líneas e impuestos. NO la emite, NO la numera y NO cuenta como deuda: una persona la revisa y la emite en Kiipu. No crea el cliente si no existe.",
+      "description": "Prepares an invoice as a DRAFT for a client named by name, with its lines and taxes. Does NOT issue it, does NOT number it and does NOT count as debt: a person reviews and issues it in Kiipu. Does not create the client if it does not exist.",
       "outcomes": [
         "done",
         "refused",
@@ -309,7 +310,7 @@
       "action": "crm.task_created",
       "version": 1,
       "scope": "crm.task_created@1",
-      "description": "Crea un recordatorio (tarea con fecha y hora) sobre un cliente dicho por su nombre. No anota una llamada: para eso está crm.call_logged. No crea el cliente si no existe.",
+      "description": "Creates a reminder (a task with date and time) on a client named by name. Does not log a call: that is crm.call_logged. Does not create the client if it does not exist.",
       "outcomes": [
         "done",
         "refused",
@@ -351,7 +352,7 @@
       "action": "crm.deal_created",
       "version": 1,
       "scope": "crm.deal_created@1",
-      "description": "Abre un negocio nuevo en el pipeline para un cliente dicho por su nombre, con título, valor opcional en USD, etapa opcional (por nombre; sin ella, la primera) y responsable opcional. No comprueba si ya tiene otros abiertos: devuelve cuántos quedan para que se vea un duplicado. No lo gana ni lo pierde: eso es crm.stage_moved.",
+      "description": "Opens a new deal in the pipeline for a client named by name, with a title, an optional value in USD, an optional stage (by name; without it, the first one) and an optional owner. Does not check for other open deals: it returns how many remain so a duplicate is visible. Does not win or lose it: that is crm.stage_moved.",
       "outcomes": [
         "done",
         "refused",
@@ -406,7 +407,7 @@
       "action": "crm.note_added",
       "version": 1,
       "scope": "crm.note_added@1",
-      "description": "Guarda una nota en la ficha de un cliente dicho por su nombre: algo que hay que saber la próxima vez, sin llamada ni fecha. Para una llamada está crm.call_logged; para un recordatorio con fecha, crm.task_created.",
+      "description": "Saves a note on a client's record, naming the client: something to know next time, with no call and no date. For a call use crm.call_logged; for a dated reminder, crm.task_created.",
       "outcomes": [
         "done",
         "refused",
@@ -443,7 +444,7 @@
       "action": "crm.contact_added",
       "version": 1,
       "scope": "crm.contact_added@1",
-      "description": "Añade una persona (nombre, y opcionalmente correo, teléfono y cargo) a la ficha de un cliente dicho por su nombre. No la hace contacto principal ni crea el cliente. Si ya había alguien con ese correo o teléfono, lo dice en la respuesta pero no lo impide.",
+      "description": "Adds a person (name, and optionally email, phone and role) to a client's record, naming the client. Does not make them the primary contact and does not create the client. If someone with that email or phone already existed, the reply says so but does not block it.",
       "outcomes": [
         "done",
         "refused",
@@ -495,7 +496,7 @@
       "action": "miira.broadcast_quoted",
       "version": 1,
       "scope": "miira.broadcast_quoted@1",
-      "description": "Presupuesta mandar el MISMO mensaje de WhatsApp a varios clientes dichos por su nombre (hasta 50). NO envía nada: dice, por cliente, si le llega el texto tal cual (ventana de 24 h abierta, gratis), si hace falta una plantilla aprobada y cuánto cuesta, o por qué no se le puede escribir. Devuelve un presupuesto firmado que vale 15 minutos; para enviar, llama a miira.broadcast_sent con él. Enséñale el presupuesto a la persona antes.",
+      "description": "Quotes sending the SAME WhatsApp message to several clients named by name (up to 50). Sends NOTHING: per client, it says whether the text goes as-is (24-hour window open, free), whether an approved template is needed and what it costs, or why that client cannot be messaged. Returns a signed quote valid for 15 minutes; to send, call miira.broadcast_sent with it. Show the quote to the person first.",
       "outcomes": [
         "done",
         "refused",
@@ -546,7 +547,7 @@
       "action": "miira.broadcast_sent",
       "version": 1,
       "scope": "miira.broadcast_sent@1",
-      "description": "Envía la difusión de WhatsApp presupuestada por miira.broadcast_quoted, exactamente a quienes y como dijo el presupuesto. Si algo cambió (ventana, consentimiento, tarifa) se niega con el presupuesto nuevo para confirmarlo otra vez. Cuesta dinero cuando hay plantillas: no lo llames sin que la persona haya visto el coste.",
+      "description": "Sends the WhatsApp broadcast quoted by miira.broadcast_quoted, exactly to whom and how the quote said. If anything changed (window, consent, rate) it refuses with a new quote to confirm again. Costs money when templates are involved: do not call it without the person having seen the cost.",
       "outcomes": [
         "done",
         "refused",
@@ -579,7 +580,7 @@
       "action": "kiipu.draft_voided",
       "version": 1,
       "scope": "kiipu.draft_voided@1",
-      "description": "Anula un BORRADOR de factura (uno creado con kiipu.invoice_proposed y todavía no emitido), por su id o por el nombre del cliente si es su único borrador. No anula facturas emitidas: eso es de una persona en Kiipu.",
+      "description": "Voids a DRAFT invoice (one created with kiipu.invoice_proposed and not yet issued), by its id or by the client's name when it is their only draft. Does not void issued invoices: that is for a person in Kiipu.",
       "outcomes": [
         "done",
         "refused",
@@ -615,7 +616,7 @@
       "action": "kiipu.payment_reported",
       "version": 1,
       "scope": "kiipu.payment_reported@1",
-      "description": "Deja en la cola de aprobación de Kiipu el aviso de que un cliente (por su nombre) pagó cierto monto de una factura abierta. NO aplica el pago ni toca saldos: una persona lo revisa contra el banco y lo aplica. Si el cliente tiene varias facturas abiertas hay que decir el número.",
+      "description": "Leaves in the Kiipu approval queue the notice that a client (by name) paid a given amount of an open invoice. Does NOT apply the payment and touches no balances: a person checks it against the bank and applies it. If the client has several open invoices the number must be given.",
       "outcomes": [
         "done",
         "refused",
