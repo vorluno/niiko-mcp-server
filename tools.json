@@ -1,5 +1,5 @@
 {
-  "plan": "6c3240a7b22d",
+  "plan": "88185e0c8c12",
   "server": "https://niiko.org/api/mcp",
   "protocol": "2025-06-18",
   "tools": [
@@ -18,7 +18,8 @@
         "honeypot",
         "invalid_email",
         "disposable_email",
-        "invalid_identity"
+        "invalid_identity",
+        "leads_exceeded"
       ],
       "inputSchema": {
         "type": "object",

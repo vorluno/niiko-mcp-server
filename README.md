@@ -2,13 +2,13 @@
 
 The remote MCP server of niiko. Connect Claude — or any MCP client that speaks OAuth — and every action you grant becomes a tool.
 
-[![mcp](https://img.shields.io/badge/MCP-2025--06--18-555?style=flat-square)](https://modelcontextprotocol.io) ![transport](https://img.shields.io/badge/transport-Streamable_HTTP-0969da?style=flat-square) ![auth](https://img.shields.io/badge/auth-OAuth_2.1_%2B_PKCE-0969da?style=flat-square) [![tools](https://img.shields.io/badge/tools-13-2C6440?style=flat-square)](#the-tools-today) ![license](https://img.shields.io/badge/license-MIT-0969da?style=flat-square) [![generated](https://img.shields.io/badge/generated_from_plan-6c3240a7b22d-555?style=flat-square)](https://developers.niiko.org)
+[![mcp](https://img.shields.io/badge/MCP-2025--06--18-555?style=flat-square)](https://modelcontextprotocol.io) ![transport](https://img.shields.io/badge/transport-Streamable_HTTP-0969da?style=flat-square) ![auth](https://img.shields.io/badge/auth-OAuth_2.1_%2B_PKCE-0969da?style=flat-square) [![tools](https://img.shields.io/badge/tools-13-2C6440?style=flat-square)](#the-tools-today) ![license](https://img.shields.io/badge/license-MIT-0969da?style=flat-square) [![generated](https://img.shields.io/badge/generated_from_plan-88185e0c8c12-555?style=flat-square)](https://developers.niiko.org)
 
 **The server does not live in this repository, on purpose.** It runs inside the niiko application
 (`apps/web/app/api/mcp`), because the token is validated by the same identity system that signs people in —
 a server in another process would turn a permission boundary into a network call. What this repository is: the
 door. How to connect, which tools there are, and where to report something. Generated from the same plan as the
-SDKs (plan `6c3240a7b22d`).
+SDKs (plan `88185e0c8c12`).
 
 ## Connect
 
