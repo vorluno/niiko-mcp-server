@@ -1,5 +1,6 @@
 {
-  "plan": "88185e0c8c12",
+  "plan": "dcf053ee9096",
+  "readsPlan": "d920d3a1e10d",
   "server": "https://niiko.org/api/mcp",
   "protocol": "2025-06-18",
   "tools": [
@@ -266,7 +267,7 @@
                 },
                 "quantity": {
                   "type": "string",
-                  "pattern": "^(?!0+(?:\\.0+)?$)\\d+(?:\\.\\d{1,3})?$"
+                  "pattern": "^(?:0*[1-9]\\d*(?:\\.\\d{1,3})?|0+\\.(?:[1-9]\\d{0,2}|0[1-9]\\d?|00[1-9]))$"
                 },
                 "unitPriceUsd": {
                   "type": "string",
@@ -497,7 +498,7 @@
       "action": "miira.broadcast_quoted",
       "version": 1,
       "scope": "miira.broadcast_quoted@1",
-      "description": "Quotes sending the SAME WhatsApp message to several clients named by name (up to 50). Sends NOTHING: per client, it says whether the text goes as-is (24-hour window open, free), whether an approved template is needed and what it costs, or why that client cannot be messaged. Returns a signed quote valid for 15 minutes; to send, call miira.broadcast_sent with it. Show the quote to the person first.",
+      "description": "Quotes sending the SAME WhatsApp message to several clients named by name (up to 50). Sends NOTHING: per client, it says whether the text goes as-is (24-hour window open, free), whether an approved template is needed and what it costs, or why that client cannot be messaged. Returns a signed quote valid for 15 minutes; to send, call miira.broadcast_sent with it. Show the quote to the person first. Optional `purpose`: `notice` (default) is the usual notice; `promotion` NEVER sends free text, even with the window open, and requires an approved MARKETING template (otherwise plantilla_invalida): it only reaches clients with granted marketing consent (no_marketing_consent otherwise) and leaves US numbers out (us_moratorium). In a promotion `message` is never sent: what goes is the template with its `templateValues`. Use `promotion` for offers and campaigns, never for a reply or a notice.",
       "outcomes": [
         "done",
         "refused",
@@ -535,6 +536,13 @@
               "type": "string",
               "maxLength": 1024
             }
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "notice",
+              "promotion"
+            ]
           }
         },
         "required": [
@@ -654,6 +662,257 @@
           "client",
           "amountUsd"
         ]
+      }
+    },
+    {
+      "name": "crm_clients_search",
+      "read": "crm.clients_search",
+      "version": 1,
+      "scope": "crm.clients_search@1",
+      "description": "Counts and finds the workspace's CRM clients, optionally by part of the name, status, tag or creation date. Returns the total, the total per status and up to 15 clients with status, owner and creation day. No contact details and no notes.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "lead",
+              "qualified",
+              "client",
+              "churned",
+              "reactivated",
+              "completed"
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "createdSince": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "kiipu_collections_get",
+      "read": "kiipu.collections_get",
+      "version": 1,
+      "scope": "kiipu.collections_get@1",
+      "description": "Reads what is owed: the outstanding total, what is overdue by age bucket, the 15 clients who owe the most with their overdue amount and since when, and the next installments due. Changes nothing and contacts no one.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "kiipu_collected_month_get",
+      "read": "kiipu.collected_month_get",
+      "version": 1,
+      "scope": "kiipu.collected_month_get@1",
+      "description": "Reads how much was collected this month so far (as the ledger recorded it), the same stretch of last month to compare, and what is still outstanding. Does not say who owes: that is kiipu.collections_get.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "kiipu_client_invoices_list",
+      "read": "kiipu.client_invoices_list",
+      "version": 1,
+      "scope": "kiipu.client_invoices_list@1",
+      "description": "Lists the latest invoices and payments of ONE client named by name: number, status, total, balance, and when and how they paid. With several matches it refuses with `ambiguous` and the candidates; with none, `not_found`.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person",
+        "ambiguous",
+        "not_found"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "client"
+        ]
+      }
+    },
+    {
+      "name": "miira_conversations_waiting_get",
+      "read": "miira.conversations_waiting_get",
+      "version": 1,
+      "scope": "miira.conversations_waiting_get@1",
+      "description": "Reads how many conversations a team member is handling, how many are waiting for a reply, how many have waited longer than the workspace threshold and the longest wait. Counts only: no names and no messages.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "ciita_agenda_get",
+      "read": "ciita.agenda_get",
+      "version": 1,
+      "scope": "ciita.agenda_get@1",
+      "description": "Reads the appointments of today, this week, next week or this month: how many per status and the first 15 with day, time in the workspace time zone, client, resource and status. Books nothing.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "today",
+              "this_week",
+              "next_week",
+              "this_month"
+            ]
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "miira_funnel_get",
+      "read": "miira.funnel_get",
+      "version": 1,
+      "scope": "miira.funnel_get@1",
+      "description": "Reads the Miira lead funnel by stage (the same rule as the board), how many leads are qualified, how many came in this month and the 15 most recent with their stage. Clients who already bought are in the CRM, not here.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "kiipu_month_result_get",
+      "read": "kiipu.month_result_get",
+      "version": 1,
+      "scope": "kiipu.month_result_get@1",
+      "description": "Reads this month's income statement from the ledger: revenue, expenses, net income, the accounts that weigh most and last month to compare. If the ledger does not balance right now it gives no figures; with no entries it says so, never zero.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "crm_month_summary_get",
+      "read": "crm.month_summary_get",
+      "version": 1,
+      "scope": "crm.month_summary_get@1",
+      "description": "Reads how the month is going, piece by piece and with the same figures each read would give: new clients, collected, proposals sent and accepted, deals won, appointments and the ledger result. A piece the person's role does not see, or whose read is off, comes back in `unavailable`.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
       }
     }
   ]
