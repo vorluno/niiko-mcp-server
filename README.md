@@ -2,13 +2,13 @@
 
 The remote MCP server of niiko. Connect Claude — or any MCP client that speaks OAuth — and every action and read you grant becomes a tool.
 
-[![mcp](https://img.shields.io/badge/MCP-2025--06--18-555?style=flat-square)](https://modelcontextprotocol.io) ![transport](https://img.shields.io/badge/transport-Streamable_HTTP-0969da?style=flat-square) ![auth](https://img.shields.io/badge/auth-OAuth_2.1_%2B_PKCE-0969da?style=flat-square) [![tools](https://img.shields.io/badge/tools-22-2C6440?style=flat-square)](#the-tools-today) ![license](https://img.shields.io/badge/license-MIT-0969da?style=flat-square) [![generated](https://img.shields.io/badge/generated_from_plan-dcf053ee9096-555?style=flat-square)](https://developers.niiko.org)
+[![mcp](https://img.shields.io/badge/MCP-2025--06--18-555?style=flat-square)](https://modelcontextprotocol.io) ![transport](https://img.shields.io/badge/transport-Streamable_HTTP-0969da?style=flat-square) ![auth](https://img.shields.io/badge/auth-OAuth_2.1_%2B_PKCE-0969da?style=flat-square) [![tools](https://img.shields.io/badge/tools-27-2C6440?style=flat-square)](#the-tools-today) ![license](https://img.shields.io/badge/license-MIT-0969da?style=flat-square) [![generated](https://img.shields.io/badge/generated_from_plan-dcf053ee9096-555?style=flat-square)](https://developers.niiko.org)
 
 **The server does not live in this repository, on purpose.** It runs inside the niiko application
 (`apps/web/app/api/mcp`), because the token is validated by the same identity system that signs people in —
 a server in another process would turn a permission boundary into a network call. What this repository is: the
 door. How to connect, which tools there are, and where to report something. Generated from the same plan as the
-SDKs (plan `dcf053ee9096`; reads plan `d920d3a1e10d`).
+SDKs (plan `dcf053ee9096`; reads plan `3f80df17e901`).
 
 ## Connect
 
@@ -52,7 +52,7 @@ collected this month, how the funnel or the calendar look, or a client's invoice
 records, and it never reads conversations, notes or tasks. Reads answer with what the person who authorized the
 app can see on their own screen, and they change nothing (`readOnlyHint`).
 
-## The tools today (22)
+## The tools today (27)
 
 | Tool | Action | What it does |
 |---|---|---|
@@ -70,7 +70,7 @@ app can see on their own screen, and they change nothing (`readOnlyHint`).
 | `kiipu_draft_voided` | `kiipu.draft_voided` | Voids a DRAFT invoice (one created with kiipu.invoice_proposed and not yet issued), by its id or by the client's name when it is their only draft. Does not void issued invoices: that is for a person in Kiipu. |
 | `kiipu_payment_reported` | `kiipu.payment_reported` | Leaves in the Kiipu approval queue the notice that a client (by name) paid a given amount of an open invoice. Does NOT apply the payment and touches no balances: a person checks it against the bank and applies it. If the client has several open invoices the number must be given. |
 
-### Reads (9)
+### Reads (14)
 
 Read-only. **OAuth only** — an API key has no person behind it and gets `reads_need_a_person` — and each one also
 needs the workspace owner to have switched it on.
@@ -86,6 +86,11 @@ needs the workspace owner to have switched it on.
 | `miira_funnel_get` | `miira.funnel_get` | Reads the Miira lead funnel by stage (the same rule as the board), how many leads are qualified, how many came in this month and the 15 most recent with their stage. Clients who already bought are in the CRM, not here. |
 | `kiipu_month_result_get` | `kiipu.month_result_get` | Reads this month's income statement from the ledger: revenue, expenses, net income, the accounts that weigh most and last month to compare. If the ledger does not balance right now it gives no figures; with no entries it says so, never zero. |
 | `crm_month_summary_get` | `crm.month_summary_get` | Reads how the month is going, piece by piece and with the same figures each read would give: new clients, collected, proposals sent and accepted, deals won, appointments and the ledger result. A piece the person's role does not see, or whose read is off, comes back in `unavailable`. |
+| `miira_catalog_search` | `miira.catalog_search` | Searches the published catalog by words and returns up to 5 active public offerings with name, summary, price, currency and what the price is per; with exactly one match, also its whole description and attributes. Internal, paused and discontinued offerings never come back. |
+| `miira_knowledge_search` | `miira.knowledge_search` | Searches the knowledge base the team loaded for the sales agent (manuals, cases, answers to objections) by words, and returns up to 6 fragments with their document and section. Only active documents that finished indexing. It is not the source of a price: that is miira.catalog_search. |
+| `kiipu_client_balance_get` | `kiipu.client_balance_get` | Reads how much ONE client named by name owes in total, as the ledger has it, and their next installment due. A client never invoiced comes back as `never_invoiced`, never as up to date; a lead or a churned client, as `not_a_client`. With several matches it refuses with `ambiguous`; with none, `not_found`. |
+| `crm_client_overview_get` | `crm.client_overview_get` | Reads where ONE client named by name stands: their open invoices with balance and since when they are owed, the total owed, and which channels you have talked on with the day of their last message. Never what was said, and no phone or email. |
+| `miira_agent_config_get` | `miira.agent_config_get` | Reads how the sales agent is configured today: its persona, the script in order with what each question saves and scores, the funnel stages, the reference responses, the documents asked per client type and the milestones. With `configured: false` the workspace still has the demo setup. Changes nothing. |
 
 The full catalog, with the input schema of each tool exactly as the server announces it, is in
 [`tools.json`](./tools.json). The API behind it: [developers.niiko.org](https://developers.niiko.org).

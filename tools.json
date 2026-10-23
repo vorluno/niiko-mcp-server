@@ -1,6 +1,6 @@
 {
   "plan": "dcf053ee9096",
-  "readsPlan": "d920d3a1e10d",
+  "readsPlan": "3f80df17e901",
   "server": "https://niiko.org/api/mcp",
   "protocol": "2025-06-18",
   "tools": [
@@ -898,6 +898,154 @@
       "version": 1,
       "scope": "crm.month_summary_get@1",
       "description": "Reads how the month is going, piece by piece and with the same figures each read would give: new clients, collected, proposals sent and accepted, deals won, appointments and the ledger result. A piece the person's role does not see, or whose read is off, comes back in `unavailable`.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "miira_catalog_search",
+      "read": "miira.catalog_search",
+      "version": 1,
+      "scope": "miira.catalog_search@1",
+      "description": "Searches the published catalog by words and returns up to 5 active public offerings with name, summary, price, currency and what the price is per; with exactly one match, also its whole description and attributes. Internal, paused and discontinued offerings never come back.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "miira_knowledge_search",
+      "read": "miira.knowledge_search",
+      "version": 1,
+      "scope": "miira.knowledge_search@1",
+      "description": "Searches the knowledge base the team loaded for the sales agent (manuals, cases, answers to objections) by words, and returns up to 6 fragments with their document and section. Only active documents that finished indexing. It is not the source of a price: that is miira.catalog_search.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "kiipu_client_balance_get",
+      "read": "kiipu.client_balance_get",
+      "version": 1,
+      "scope": "kiipu.client_balance_get@1",
+      "description": "Reads how much ONE client named by name owes in total, as the ledger has it, and their next installment due. A client never invoiced comes back as `never_invoiced`, never as up to date; a lead or a churned client, as `not_a_client`. With several matches it refuses with `ambiguous`; with none, `not_found`.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person",
+        "ambiguous",
+        "not_found"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "client"
+        ]
+      }
+    },
+    {
+      "name": "crm_client_overview_get",
+      "read": "crm.client_overview_get",
+      "version": 1,
+      "scope": "crm.client_overview_get@1",
+      "description": "Reads where ONE client named by name stands: their open invoices with balance and since when they are owed, the total owed, and which channels you have talked on with the day of their last message. Never what was said, and no phone or email.",
+      "readOnly": true,
+      "outcomes": [
+        "done",
+        "refused"
+      ],
+      "refusalReasons": [
+        "invalid_input",
+        "role_forbidden",
+        "grant_off",
+        "reads_need_a_person",
+        "ambiguous",
+        "not_found"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "client"
+        ]
+      }
+    },
+    {
+      "name": "miira_agent_config_get",
+      "read": "miira.agent_config_get",
+      "version": 1,
+      "scope": "miira.agent_config_get@1",
+      "description": "Reads how the sales agent is configured today: its persona, the script in order with what each question saves and scores, the funnel stages, the reference responses, the documents asked per client type and the milestones. With `configured: false` the workspace still has the demo setup. Changes nothing.",
       "readOnly": true,
       "outcomes": [
         "done",
